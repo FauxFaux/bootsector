@@ -206,3 +206,23 @@ fn gpt_name(part: &Partition) -> &str {
         _ => panic!("not a GPT partition"),
     }
 }
+
+/// A protective MBR whose single 0xee partition starts at `first_lba`.
+fn protective_mbr(first_lba: u32) -> Vec<u8> {
+    let mut disc = vec![0u8; 512];
+    disc[446 + 4] = 0xee;
+    disc[446 + 8..446 + 12].copy_from_slice(&first_lba.to_le_bytes());
+    disc[446 + 12..446 + 16].copy_from_slice(&1u32.to_le_bytes());
+    disc[510] = 0x55;
+    disc[511] = 0xaa;
+    disc
+}
+
+#[test]
+fn zero_sector_size() {
+    let disc = protective_mbr(0);
+    match list_partitions(cursor(&disc), &Options::default()) {
+        Err(Error::InvalidStatic { .. }) => {}
+        other => panic!("unexpected: {:?}", other),
+    }
+}

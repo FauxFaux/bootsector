@@ -21,6 +21,8 @@ use crate::{io, le, Attributes, Error, Partition};
 // (and the values check out)
 const CRC: Crc<u32> = Crc::<u32>::new(&crc::CRC_32_ISO_HDLC);
 
+const MIN_HEADER_SIZE: u64 = 92;
+
 pub fn is_protective(partition: &Partition) -> bool {
     const MAXIMUM_SECTOR_SIZE: u64 = 16 * 1024;
     const PROTECTIVE_TYPE: u8 = 0xee;
@@ -54,6 +56,14 @@ pub fn read<R>(reader: R, sector_size: u64) -> Result<Vec<Partition>, Error>
 where
     R: io::ReadAt,
 {
+    // The header is 92 bytes; the sector holding it must be at least that big.
+    // This also rejects a zero sector size (later used as a divisor).
+    if sector_size < MIN_HEADER_SIZE {
+        return Err(Error::InvalidStatic {
+            message: "sector size is too small to hold a GPT header",
+        });
+    }
+
     let mut reader = Cursor {
         inner: reader,
         pos: sector_size,
@@ -77,7 +87,7 @@ where
     }
 
     let header_size = le::read_u32(&lba1[0x0c..0x10]);
-    if header_size < 92 {
+    if u64::from(header_size) < MIN_HEADER_SIZE {
         return Err(Error::InvalidStatic {
             message: "header too short",
         });
