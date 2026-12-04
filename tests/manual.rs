@@ -226,3 +226,17 @@ fn zero_sector_size() {
         other => panic!("unexpected: {:?}", other),
     }
 }
+
+#[test]
+fn header_larger_than_sector() {
+    let mut disc = protective_mbr(1);
+    let mut lba1 = vec![0u8; 512];
+    lba1[0x00..0x08].copy_from_slice(b"EFI PART");
+    lba1[0x08..0x0c].copy_from_slice(&[0, 0, 1, 0]);
+    lba1[0x0c..0x10].copy_from_slice(&34652u32.to_le_bytes());
+    disc.extend_from_slice(&lba1);
+    match list_partitions(cursor(&disc), &Options::default()) {
+        Err(Error::InvalidStatic { .. }) => {}
+        other => panic!("unexpected: {:?}", other),
+    }
+}

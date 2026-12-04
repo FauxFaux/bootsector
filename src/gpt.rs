@@ -93,6 +93,12 @@ where
         });
     }
 
+    if u64::from(header_size) > sector_size {
+        return Err(Error::InvalidStatic {
+            message: "header larger than sector size",
+        });
+    }
+
     let header_size = usize::try_from(header_size).map_err(|_| Error::InvalidStatic {
         message: "header size must fit in memory",
     })?;
