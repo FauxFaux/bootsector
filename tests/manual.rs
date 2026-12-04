@@ -206,3 +206,37 @@ fn gpt_name(part: &Partition) -> &str {
         _ => panic!("not a GPT partition"),
     }
 }
+
+/// A protective MBR whose single 0xee partition starts at `first_lba`.
+fn protective_mbr(first_lba: u32) -> Vec<u8> {
+    let mut disc = vec![0u8; 512];
+    disc[446 + 4] = 0xee;
+    disc[446 + 8..446 + 12].copy_from_slice(&first_lba.to_le_bytes());
+    disc[446 + 12..446 + 16].copy_from_slice(&1u32.to_le_bytes());
+    disc[510] = 0x55;
+    disc[511] = 0xaa;
+    disc
+}
+
+#[test]
+fn zero_sector_size() {
+    let disc = protective_mbr(0);
+    match list_partitions(cursor(&disc), &Options::default()) {
+        Err(Error::InvalidStatic { .. }) => {}
+        other => panic!("unexpected: {:?}", other),
+    }
+}
+
+#[test]
+fn header_larger_than_sector() {
+    let mut disc = protective_mbr(1);
+    let mut lba1 = vec![0u8; 512];
+    lba1[0x00..0x08].copy_from_slice(b"EFI PART");
+    lba1[0x08..0x0c].copy_from_slice(&[0, 0, 1, 0]);
+    lba1[0x0c..0x10].copy_from_slice(&34652u32.to_le_bytes());
+    disc.extend_from_slice(&lba1);
+    match list_partitions(cursor(&disc), &Options::default()) {
+        Err(Error::InvalidStatic { .. }) => {}
+        other => panic!("unexpected: {:?}", other),
+    }
+}
