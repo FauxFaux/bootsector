@@ -4,7 +4,7 @@ use core::convert::TryInto;
 
 use crc::Crc;
 
-use crate::{io, le, Attributes, Error, Partition};
+use crate::{Attributes, Error, Partition, io, le};
 
 // Apparently we have to pick a name from a random page on sourceforge.
 // Random sourceforge page: https://reveng.sourceforge.io/crc-catalogue/all.htm

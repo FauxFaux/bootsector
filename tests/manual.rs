@@ -1,8 +1,8 @@
 extern crate bootsector;
 
 use bootsector::Options;
-use bootsector::{list_partitions, Partition};
 use bootsector::{Attributes, Error};
+use bootsector::{Partition, list_partitions};
 
 #[test]
 fn four_tee_gpt() {

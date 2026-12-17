@@ -1,7 +1,7 @@
 use alloc::{format, vec::Vec};
 use core::convert::TryFrom;
 
-use crate::{le, Error, Partition};
+use crate::{Error, Partition, le};
 
 const SECTOR_SIZE: usize = 512;
 

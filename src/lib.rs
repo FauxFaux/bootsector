@@ -166,7 +166,7 @@ where
             return match options.mbr {
                 ReadMBR::Modern => Ok(header_table),
                 ReadMBR::Never => Err(Error::NotFound),
-            }
+            };
         }
     }
 
