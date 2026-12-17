@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.0] - 2026-12-17
+
+- MSRV 1.85, tracking Debian stable
+- errors are `snafu` errors
+- `std` is an optional default feature, if you can provide a `ReadAt` implementation
+
 ## [0.2.0] - 2022-07-15
 
 ### Bug Fixes
